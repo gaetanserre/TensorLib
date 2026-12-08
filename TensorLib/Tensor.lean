@@ -14,12 +14,22 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Batteries.Data.List -- for `toChunks`
-import TensorLib.Broadcast
-import TensorLib.Common
-import TensorLib.Dtype
-import TensorLib.Npy
-import TensorLib.Shape
+module
+
+public import Batteries.Data.List -- for `toChunks`
+meta import Batteries.Data.List
+public import TensorLib.Broadcast
+meta import TensorLib.Broadcast
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Dtype
+meta import TensorLib.Dtype
+public import TensorLib.Npy
+meta import TensorLib.Npy
+public import TensorLib.Shape
+meta import TensorLib.Shape
+
+@[expose] public section
 
 namespace TensorLib
 
@@ -230,10 +240,10 @@ private def copyAndReshape (arr : Tensor) (shape : Shape) : Err Tensor :=
   let arr := arr.copy
   .ok { arr with shape, unitStrides := shape.unitStrides }
 
-def copyAndReshape! (arr : Tensor) (shape : Shape) : Tensor :=
+@[no_expose] def copyAndReshape! (arr : Tensor) (shape : Shape) : Tensor :=
   get! (copyAndReshape arr shape)
 
-def reshape (arr : Tensor) (shape : Shape) : Err Tensor :=
+@[no_expose] def reshape (arr : Tensor) (shape : Shape) : Err Tensor :=
   if arr.shape == shape then .ok arr else
   if arr.shape.count != shape.count then .error s!"Incompatible shapes: {arr.shape} {shape}" else
   if arr.isTriviallyReshapable
@@ -291,7 +301,7 @@ Theorems to prove:
 * (arr.broadcastTo s1).broadcastTo s2 == arr.broadcastTo s2
 * ...
 -/
-def broadcastTo (arr : Tensor) (shape : Shape) : Err Tensor :=
+@[no_expose] def broadcastTo (arr : Tensor) (shape : Shape) : Err Tensor :=
   match Broadcast.broadcast { left := arr.shape, right := shape } with
   | none => .error s!"Can't broadcast {arr.shape} to {shape}"
   | some shape' =>
@@ -543,7 +553,7 @@ private def formatTree1 [Repr a] (t : Tree a) (shape : List Nat) : Err Std.Forma
     .ok (group (nest 2 ("[" ++ indented ++ "]")))
   | _, _ => .error "format mismatch"
 
-def format [Repr a] (t : Tree a) : Err Lean.Format := do
+@[no_expose] def format [Repr a] (t : Tree a) : Err Lean.Format := do
   let r <- formatTree1 t t.inferShape
   return join ["array(", r, ")"]
 
@@ -576,7 +586,7 @@ array([[0x0000#16, 0x0001#16],
 
 end Format
 
-def toByteArrayTree (arr : Tensor) : Err (Format.Tree ByteArray) := do
+@[no_expose] def toByteArrayTree (arr : Tensor) : Err (Format.Tree ByteArray) := do
   let xs <- arr.toList
   -- Now that we have the elements in a list, we don't care about the strides `arr` which
   -- could have been complex (e.g. negative). Now we just want standard unit strides over the list
@@ -667,7 +677,7 @@ Makes a copy of the data, dropping the header and padding.
 Probably not a great choice, but sticking with it for now.
 I want to avoid writing .npy files with wrong header data.
 -/
-def ofNpy (arr : Npy.Ndarray) : Err Tensor := do
+@[no_expose] def ofNpy (arr : Npy.Ndarray) : Err Tensor := do
   let dtype := arr.dtype.name
   let shape := arr.header.shape
   let data <- dataOfNpy arr

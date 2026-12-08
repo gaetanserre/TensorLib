@@ -14,10 +14,13 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
+module
+
 import Init.System.IO
 import Cli
 import TensorLib
 import TensorLib.Test
+
 
 open Cli
 open TensorLib
@@ -88,7 +91,7 @@ def tensorlibCmd : Cmd := `[Cli|
     runTestsCmd
 ]
 
-def main (args : List String) : IO UInt32 :=
+public def main (args : List String) : IO UInt32 :=
   if args.isEmpty then do
     IO.println tensorlibCmd.help
     return 0

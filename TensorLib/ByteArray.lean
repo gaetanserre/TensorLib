@@ -14,10 +14,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Batteries.Data.ByteArray
-import Plausible
-import TensorLib.Bytes
-import TensorLib.Common
+module
+
+public import Batteries.Data.ByteArray
+public import Plausible
+public import TensorLib.Bytes
+meta import TensorLib.Bytes
+public import TensorLib.Common
+meta import TensorLib.Common
+
+@[expose] public section
 
 namespace TensorLib
 

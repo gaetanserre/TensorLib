@@ -14,9 +14,15 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Aesop
-import TensorLib.Common
-import TensorLib.Iterator
+module
+
+public import Aesop
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Iterator
+meta import TensorLib.Iterator
+
+public section
 
 namespace TensorLib
 
@@ -508,7 +514,7 @@ structure Iter where
   peek : Nat
 deriving Repr
 
-instance : Inhabited Iter where
+@[no_expose] instance : Inhabited Iter where
   default := Iter.mk 1 1 0 none 1 (by simp) 0
 
 namespace Iter

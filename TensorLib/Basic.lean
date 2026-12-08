@@ -14,20 +14,22 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Broadcast
-import TensorLib.ByteArray
-import TensorLib.Bytes
-import TensorLib.Common
-import TensorLib.Dtype
-import TensorLib.Float
-import TensorLib.Index
-import TensorLib.Iterator
-import TensorLib.Mgrid
-import TensorLib.Npy
-import TensorLib.Shape
-import TensorLib.Slice
-import TensorLib.Tensor
-import TensorLib.Test
-import TensorLib.Ufunc
-import TensorLib.MixedPrec
-import TensorLib.LOrd
+module
+
+public import TensorLib.Broadcast
+public import TensorLib.ByteArray
+public import TensorLib.Bytes
+public import TensorLib.Common
+public import TensorLib.Dtype
+public import TensorLib.Float
+public import TensorLib.Index
+public import TensorLib.Iterator
+public import TensorLib.Mgrid
+public import TensorLib.Npy
+public import TensorLib.Shape
+public import TensorLib.Slice
+public import TensorLib.Tensor
+public import TensorLib.Test
+public import TensorLib.Ufunc
+public import TensorLib.MixedPrec
+public import TensorLib.LOrd

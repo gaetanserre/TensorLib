@@ -14,12 +14,21 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Plausible
-import TensorLib.ByteArray
-import TensorLib.Bytes
-import TensorLib.Common
-import TensorLib.Float
-import TensorLib.Shape
+module
+
+public import Plausible
+public import TensorLib.ByteArray
+meta import TensorLib.ByteArray
+public import TensorLib.Bytes
+meta import TensorLib.Bytes
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Float
+meta import TensorLib.Float
+public import TensorLib.Shape
+meta import TensorLib.Shape
+
+@[expose] public section
 
 open Plausible(Gen SampleableExt Shrinkable Arbitrary)
 
@@ -254,7 +263,7 @@ private def joinOrdered (x y : Dtype) : Option Dtype :=
   -- catch all for any remaining pairs not listed since they are unreachable (join handles eq and swaps) or ones that cannot be promoted
   | _, _ => none
 
-def join (x y : Dtype) : Option Dtype :=
+@[no_expose] def join (x y : Dtype) : Option Dtype :=
   if x = y then x
   -- e8m0 is a scale type so it doesnt promote with any other type.
   else if x == .float8_e8m0 || y == .float8_e8m0 then none
@@ -517,7 +526,7 @@ private def encodeFloat8 (dtype : Dtype) (f : Float32) : Err ByteArray := match 
   | .float8_e2m5 => .ok (encodeFloat8E2M5 f)
   | _ => .error "encoder: expected float8 type"
 
-def byteArrayOfNatOverflow (dtype : Dtype) (n : Nat) : ByteArray := match dtype with
+@[no_expose] def byteArrayOfNatOverflow (dtype : Dtype) (n : Nat) : ByteArray := match dtype with
 | .bool => toLEByteArray (if n == 0 then 0 else 1).toUInt8
 | .uint8 => toLEByteArray n.toUInt8
 | .int8 => toLEByteArray n.toInt8
@@ -537,7 +546,7 @@ def byteArrayOfNatOverflow (dtype : Dtype) (n : Nat) : ByteArray := match dtype 
 | .float32 => toLEByteArray n.toFloat32
 | .float64 => toLEByteArray n.toFloat
 
-def byteArrayOfNat (dtype : Dtype) (n : Nat) : Err ByteArray :=
+@[no_expose] def byteArrayOfNat (dtype : Dtype) (n : Nat) : Err ByteArray :=
   if dtype.canCastFromNat n then .ok (dtype.byteArrayOfNatOverflow n)
   else .error s!"Nat {n} out of bounds for {dtype}"
 
@@ -651,7 +660,7 @@ private def byteArrayOfIntOverflow (dtype : Dtype) (n : Int) : ByteArray := matc
 | .float64 => toLEByteArray n.toFloat64
 
 
-def byteArrayOfInt (dtype : Dtype) (n : Int) : Err ByteArray :=
+@[no_expose] def byteArrayOfInt (dtype : Dtype) (n : Int) : Err ByteArray :=
   if dtype.canCastFromInt n then .ok (dtype.byteArrayOfIntOverflow n)
   else .error s!"Int {n} out of bounds for {dtype}"
 
@@ -777,7 +786,7 @@ private def byteArrayToBFloat16RoundTrip (dtype : Dtype) (f : Float32) : Bool :=
 /-
 NumPy addition overflows and underflows without complaint. We will do the same.
 -/
-def add (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
+@[no_expose] def add (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
   if dtype.itemsize != x.size || dtype.itemsize != y.size then .error s!"add: byte size mismatch: {dtype} {x.size} {y.size}" else
   match dtype with
   | .bool => do
@@ -823,7 +832,7 @@ def add (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
 
 def add! (dtype : Dtype) (x y : ByteArray) : ByteArray := get! $ add dtype x y
 
-def sub (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
+@[no_expose] def sub (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
   if dtype.itemsize != x.size || dtype.itemsize != y.size then .error "sub: byte size mismatch" else
   match dtype with
   | .uint8 | .uint16 | .uint32 | .uint64 => do
@@ -864,7 +873,7 @@ def sub (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
 
 def sub! (dtype : Dtype) (x y : ByteArray) : ByteArray := get! $ sub dtype x y
 
-def mul (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
+@[no_expose] def mul (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
   if dtype.itemsize != x.size || dtype.itemsize != y.size then .error "mul: byte size mismatch" else
   match dtype with
   | .uint8 | .uint16 | .uint32 | .uint64 => do
@@ -905,7 +914,7 @@ def mul (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
 
 def mul! (dtype : Dtype) (x y : ByteArray) : ByteArray := get! $ mul dtype x y
 
-def div (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
+@[no_expose] def div (dtype : Dtype) (x y : ByteArray) : Err ByteArray :=
   if dtype.itemsize != x.size || dtype.itemsize != y.size then .error "div: byte size mismatch" else
   match dtype with
   | .uint8 | .uint16 | .uint32 | .uint64 => do
@@ -951,7 +960,7 @@ This works for int/uint/bool/float. Keep an eye out when we start implementing u
 -/
 def zero (dtype : Dtype) : ByteArray := ByteArray.mk $ (List.replicate dtype.itemsize (0 : UInt8)).toArray
 
-def abs (dtype : Dtype) (x : ByteArray) : Err ByteArray := do
+@[no_expose] def abs (dtype : Dtype) (x : ByteArray) : Err ByteArray := do
   match dtype with
   | .uint8 | .uint16 | .uint32 | .uint64 => return x
   | .int8 | .int16| .int32 | .int64 => return dtype.byteArrayOfIntOverflow x.toInt.natAbs
@@ -987,7 +996,7 @@ def abs (dtype : Dtype) (x : ByteArray) : Err ByteArray := do
 def abs! (dtype : Dtype) (x : ByteArray) : ByteArray := get! $ abs dtype x
 
 -- copy pasted from below due to call in next function
-def isZero (dtype : Dtype) (x : ByteArray) : Err Bool := match dtype with
+@[no_expose] def isZero (dtype : Dtype) (x : ByteArray) : Err Bool := match dtype with
 | bool
 | int8
 | uint8
@@ -1026,7 +1035,7 @@ def isZero (dtype : Dtype) (x : ByteArray) : Err Bool := match dtype with
 #guard (Dtype.isZero .float8_e4m3 (ByteArray.mk #[])).isOk == false
 #guard (Dtype.isZero .float8_e4m3 (ByteArray.mk #[1, 2])).isOk == false
 
-def castOverflow (fromDtype : Dtype) (data : ByteArray) (toDtype : Dtype) : Err ByteArray :=
+@[no_expose] def castOverflow (fromDtype : Dtype) (data : ByteArray) (toDtype : Dtype) : Err ByteArray :=
   if fromDtype == toDtype then return data else
     match fromDtype, toDtype with
     | .float8_e8m0, _ => .error "castOverflow not supported for float8_e8m0 (scale-only type)"
@@ -1191,19 +1200,19 @@ private def logicalBinop (f : Bool -> Bool -> Bool) (t1 : Dtype) (x1 : ByteArray
   let z2 <- t2.nonZero x2
   return f z1 z2
 
-def logicalAnd : Dtype -> ByteArray -> Dtype -> ByteArray -> Err Bool :=
+@[no_expose] def logicalAnd : Dtype -> ByteArray -> Dtype -> ByteArray -> Err Bool :=
   logicalBinop (fun x y => x && y)
 
 def logicalAnd! (t1 : Dtype) (x1 : ByteArray) (t2 : Dtype) (x2 : ByteArray) : Bool :=
   get! $ logicalAnd t1 x1 t2 x2
 
-def logicalOr : Dtype -> ByteArray -> Dtype -> ByteArray -> Err Bool :=
+@[no_expose] def logicalOr : Dtype -> ByteArray -> Dtype -> ByteArray -> Err Bool :=
   logicalBinop (fun x y => x || y)
 
 def logicalOr! (t1 : Dtype) (x1 : ByteArray) (t2 : Dtype) (x2 : ByteArray) : Bool :=
   get! $ logicalOr t1 x1 t2 x2
 
-def logicalXor : Dtype -> ByteArray -> Dtype -> ByteArray -> Err Bool :=
+@[no_expose] def logicalXor : Dtype -> ByteArray -> Dtype -> ByteArray -> Err Bool :=
   logicalBinop (fun x y => xor x y)
 
 def logicalXor! (t1 : Dtype) (x1 : ByteArray) (t2 : Dtype) (x2 : ByteArray) : Bool :=
@@ -1264,42 +1273,42 @@ private def liftFloatUnop (f32 : Float32 -> Err Float32) (f64 : Float -> Err Flo
     return toLEByteArray x
   | _ => throw "operation requires a float type"
 
-def arctan : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def arctan : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.atan) (comp .ok Float.atan)
 
 def arctan! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ arctan dtype data
 
-def cos : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def cos : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.cos) (comp .ok Float.cos)
 
 def cos! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ cos dtype data
 
-def exp : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def exp : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.exp) (comp .ok Float.exp)
 
 def exp! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ exp dtype data
 
-def log : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def log : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.log) (comp .ok Float.log)
 
 def log! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ log dtype data
 
-def sin : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def sin : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.sin) (comp .ok Float.sin)
 
 def sin! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ sin dtype data
 
-def sqrt : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def sqrt : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.sqrt) (comp .ok Float.sqrt)
 
 def sqrt! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ sqrt dtype data
 
-def tan : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def tan : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.tan) (comp .ok Float.tan)
 
 def tan! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ tan dtype data
 
-def tanh : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def tanh : Dtype -> ByteArray -> Err ByteArray :=
   liftFloatUnop (comp .ok Float32.tanh) (comp .ok Float.tanh)
 
 def tanh! (dtype : Dtype) (data : ByteArray) : ByteArray := get! $ tanh dtype data
@@ -1315,14 +1324,14 @@ private def shift (f : UInt64 -> UInt64 -> UInt64) (dtype : Dtype) (bits : ByteA
   let n64 := f n64 shift64
   return (toLEByteArray n64).take k
 
-def leftShift : Dtype -> ByteArray -> ByteArray -> Err ByteArray :=
+@[no_expose] def leftShift : Dtype -> ByteArray -> ByteArray -> Err ByteArray :=
   shift UInt64.shiftLeft
 
 def leftShift! (dtype : Dtype) (bits : ByteArray) (shiftAmount : ByteArray) : ByteArray :=
   get! $ leftShift dtype bits shiftAmount
 
 -- logical shift, no 1-extension
-def rightShift : Dtype -> ByteArray -> ByteArray -> Err ByteArray :=
+@[no_expose] def rightShift : Dtype -> ByteArray -> ByteArray -> Err ByteArray :=
   shift UInt64.shiftRight
 
 def rightShift! (dtype : Dtype) (bits : ByteArray) (shiftAmount : ByteArray) : ByteArray :=
@@ -1351,19 +1360,19 @@ private def bitwiseBinop (f : UInt8 -> UInt8 -> UInt8) (xtyp : Dtype) (x : ByteA
 
 end Bitwise
 
-def bitwiseAnd : Dtype -> ByteArray -> Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def bitwiseAnd : Dtype -> ByteArray -> Dtype -> ByteArray -> Err ByteArray :=
   bitwiseBinop UInt8.land
 
 def bitwiseAnd! (xtyp : Dtype) (x : ByteArray) (ytyp : Dtype) (y : ByteArray) : ByteArray :=
   get! $ bitwiseAnd xtyp x ytyp y
 
-def bitwiseOr : Dtype -> ByteArray -> Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def bitwiseOr : Dtype -> ByteArray -> Dtype -> ByteArray -> Err ByteArray :=
   bitwiseBinop UInt8.lor
 
 def bitwiseOr! (xtyp : Dtype) (x : ByteArray) (ytyp : Dtype) (y : ByteArray) : ByteArray :=
   get! $ bitwiseOr xtyp x ytyp y
 
-def bitwiseXor : Dtype -> ByteArray -> Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def bitwiseXor : Dtype -> ByteArray -> Dtype -> ByteArray -> Err ByteArray :=
   bitwiseBinop UInt8.xor
 
 def bitwiseXor! (xtyp : Dtype) (x : ByteArray) (ytyp : Dtype) (y : ByteArray) : ByteArray :=
@@ -1374,7 +1383,7 @@ private def bitwiseUnop (f : UInt8 -> UInt8) (xtyp : Dtype) (x : ByteArray) : Er
   if xtyp.itemsize != x.size then throw "byte size mismatch" else
   return ByteArray.mk (x.data.map f)
 
-def bitwiseNot : Dtype -> ByteArray -> Err ByteArray :=
+@[no_expose] def bitwiseNot : Dtype -> ByteArray -> Err ByteArray :=
   bitwiseUnop UInt8.complement
 
 def bitwiseNot! (xtyp : Dtype) (x : ByteArray) : ByteArray :=

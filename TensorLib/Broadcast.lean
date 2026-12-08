@@ -14,9 +14,15 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Aesop
-import TensorLib.Common
-import TensorLib.Shape
+module
+
+public import Aesop
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Shape
+meta import TensorLib.Shape
+
+@[expose] public section
 
 /-!
 Broadcasting is a convenience and performance trick to allow operations that expect the same
@@ -103,7 +109,7 @@ We don't need a separate function for this because you can just compare the fixe
 solution and ensure they are the same. They will be equal iff the broadcasting didn't impact the
 fixed side.
 -/
-def broadcast (b : Broadcast) : Option Shape := matchPairs (oneExtendPrefix b)
+@[no_expose] def broadcast (b : Broadcast) : Option Shape := matchPairs (oneExtendPrefix b)
 
 --! Whether broadcasting is possible
 def canBroadcast (b : Broadcast) : Bool := (broadcast b).isSome

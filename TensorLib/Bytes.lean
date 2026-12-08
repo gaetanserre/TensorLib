@@ -14,7 +14,11 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Common
+module
+
+public import TensorLib.Common
+
+@[expose] public section
 namespace TensorLib
 
 class ToLEByteArray (a : Type) where

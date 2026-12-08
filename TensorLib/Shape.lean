@@ -14,8 +14,14 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Common
-import TensorLib.Iterator
+module
+
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Iterator
+meta import TensorLib.Iterator
+
+@[expose] public section
 
 namespace TensorLib
 

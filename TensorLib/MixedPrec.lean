@@ -13,11 +13,17 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Std.Tactic.BVDecide
-import TensorLib.Dtype
-import TensorLib.Float
-import TensorLib.LOrd
+
+module
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Std.Tactic.BVDecide
+public import TensorLib.Dtype
+meta import TensorLib.Dtype
+public import TensorLib.Float
+meta import TensorLib.Float
+public import TensorLib.LOrd
+
+@[expose] public section
 
 -- Silence stylistic proof-hygiene linters (unused simp lemmas / redundant tactic
 -- branches inside `first`/`try` combinators). These are cosmetic and do not affect

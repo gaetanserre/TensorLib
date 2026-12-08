@@ -14,11 +14,20 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Common
-import TensorLib.Index
-import TensorLib.Iterator
-import TensorLib.Tensor
-import TensorLib.Slice
+module
+
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Index
+meta import TensorLib.Index
+public import TensorLib.Iterator
+meta import TensorLib.Iterator
+public import TensorLib.Tensor
+meta import TensorLib.Tensor
+public import TensorLib.Slice
+meta import TensorLib.Slice
+
+@[expose] public section
 
 namespace TensorLib
 namespace Mgrid
@@ -160,7 +169,7 @@ I think the last one should be the same as the others, just a size-0 dimension.
 section Mgrid
 open scoped Iterator.PairLockStep
 
-def mgrid (slices : List Slice) : Err Tensor := do
+@[no_expose] def mgrid (slices : List Slice) : Err Tensor := do
   let sliceCount := slices.length
   let iters <- slices.mapM Mgrid.MgridIter.sliceToIntIter
   let slicesDims := iters.map (Iterator.size Int)

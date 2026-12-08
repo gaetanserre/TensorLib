@@ -14,12 +14,22 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Broadcast
-import TensorLib.Common
-import TensorLib.Dtype
-import TensorLib.Index
-import TensorLib.Iterator
-import TensorLib.Tensor
+module
+
+public import TensorLib.Broadcast
+meta import TensorLib.Broadcast
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Dtype
+meta import TensorLib.Dtype
+public import TensorLib.Index
+meta import TensorLib.Index
+public import TensorLib.Iterator
+meta import TensorLib.Iterator
+public import TensorLib.Tensor
+meta import TensorLib.Tensor
+
+@[expose] public section
 
 /-!
 Universal functions: https://numpy.org/doc/stable/reference/ufuncs.html
@@ -137,7 +147,7 @@ private def uniq [BEq a] (xs : List a) : Bool := match xs with
 | [] | [_] => true
 | x1 :: x2 :: xs => x1 != x2 && uniq (x2 :: xs)
 
-def sum (arr : Tensor) (axes : Option (List Nat)) : Err Tensor :=
+@[no_expose] def sum (arr : Tensor) (axes : Option (List Nat)) : Err Tensor :=
   match axes with
   | .none => sum0 arr
   | .some axes =>
@@ -214,7 +224,7 @@ For now we'll handle
 
 TODO: I'm not sure what to do with the axis/axes arguments.
 -/
-def matmul (x y : Tensor) : Err Tensor := do
+@[no_expose] def matmul (x y : Tensor) : Err Tensor := do
   let dtype := x.dtype
   if dtype != y.dtype then .error "Expected same dtype" else
   -- The last two dimensions of each array must line up matmul-style
@@ -259,13 +269,13 @@ private def liftFloatUnop (f : Dtype -> ByteArray -> Err ByteArray) (x : Tensor)
   let x <- x.asFloat
   unop x (f x.dtype)
 
-def arctan : Tensor -> Err Tensor := liftFloatUnop Dtype.arctan
-def cos : Tensor -> Err Tensor := liftFloatUnop Dtype.cos
-def exp : Tensor -> Err Tensor := liftFloatUnop Dtype.exp
-def log : Tensor -> Err Tensor := liftFloatUnop Dtype.log
-def sin : Tensor -> Err Tensor := liftFloatUnop Dtype.sin
-def tan : Tensor -> Err Tensor := liftFloatUnop Dtype.tan
-def tanh : Tensor -> Err Tensor := liftFloatUnop Dtype.tanh
+@[no_expose] def arctan : Tensor -> Err Tensor := liftFloatUnop Dtype.arctan
+@[no_expose] def cos : Tensor -> Err Tensor := liftFloatUnop Dtype.cos
+@[no_expose] def exp : Tensor -> Err Tensor := liftFloatUnop Dtype.exp
+@[no_expose] def log : Tensor -> Err Tensor := liftFloatUnop Dtype.log
+@[no_expose] def sin : Tensor -> Err Tensor := liftFloatUnop Dtype.sin
+@[no_expose] def tan : Tensor -> Err Tensor := liftFloatUnop Dtype.tan
+@[no_expose] def tanh : Tensor -> Err Tensor := liftFloatUnop Dtype.tanh
 
 def logicalNot (x : Tensor) : Err Tensor :=
   unop x (resultDtype := Dtype.bool) fun arr => do
@@ -279,23 +289,23 @@ private def liftLogicalOp (f : Dtype -> ByteArray -> Dtype -> ByteArray -> Err B
     let b <- f x.dtype arrX y.dtype arrY
     Dtype.bool.byteArrayOfInt (if b then 1 else 0)
 
-def logicalAnd : Tensor -> Tensor -> Err Tensor := liftLogicalOp Dtype.logicalAnd
+@[no_expose] def logicalAnd : Tensor -> Tensor -> Err Tensor := liftLogicalOp Dtype.logicalAnd
 def logicalAnd! (x y : Tensor) : Tensor := get! $ logicalAnd x y
 
-def logicalOr : Tensor -> Tensor -> Err Tensor := liftLogicalOp Dtype.logicalOr
+@[no_expose] def logicalOr : Tensor -> Tensor -> Err Tensor := liftLogicalOp Dtype.logicalOr
 def logicalOr! (x y : Tensor) : Tensor := get! $ logicalOr x y
 
-def logicalXor : Tensor -> Tensor -> Err Tensor := liftLogicalOp Dtype.logicalXor
+@[no_expose] def logicalXor : Tensor -> Tensor -> Err Tensor := liftLogicalOp Dtype.logicalXor
 def logicalXor! (x y : Tensor) : Tensor := get! $ logicalXor x y
 
 private def liftShiftOp (f : Dtype -> ByteArray -> ByteArray -> Err ByteArray) (x y : Tensor) : Err Tensor := do
   binop x y (resultDtype := x.dtype) fun arrX arrY => do
     f x.dtype arrX arrY
 
-def leftShift : Tensor -> Tensor -> Err Tensor := liftShiftOp Dtype.leftShift
+@[no_expose] def leftShift : Tensor -> Tensor -> Err Tensor := liftShiftOp Dtype.leftShift
 def leftShift! (x y : Tensor) : Tensor := get! $ leftShift x y
 
-def rightShift : Tensor -> Tensor -> Err Tensor := liftShiftOp Dtype.rightShift
+@[no_expose] def rightShift : Tensor -> Tensor -> Err Tensor := liftShiftOp Dtype.rightShift
 def rightShift! (x y : Tensor) : Tensor := get! $ rightShift x y
 
 private def liftBitwiseBinop (f : Dtype -> ByteArray -> Dtype -> ByteArray -> Err ByteArray) (x y : Tensor) : Err Tensor := do
@@ -303,19 +313,19 @@ private def liftBitwiseBinop (f : Dtype -> ByteArray -> Dtype -> ByteArray -> Er
   binop x y (resultDtype := dtype) fun arrX arrY => do
     f x.dtype arrX y.dtype arrY
 
-def bitwiseAnd : Tensor -> Tensor -> Err Tensor := liftBitwiseBinop Dtype.bitwiseAnd
+@[no_expose] def bitwiseAnd : Tensor -> Tensor -> Err Tensor := liftBitwiseBinop Dtype.bitwiseAnd
 def bitwiseAnd! (x y : Tensor) : Tensor := get! $ bitwiseAnd x y
 
-def bitwiseOr : Tensor -> Tensor -> Err Tensor := liftBitwiseBinop Dtype.bitwiseOr
+@[no_expose] def bitwiseOr : Tensor -> Tensor -> Err Tensor := liftBitwiseBinop Dtype.bitwiseOr
 def bitwiseOr! (x y : Tensor) : Tensor := get! $ bitwiseOr x y
 
-def bitwiseXor : Tensor -> Tensor -> Err Tensor := liftBitwiseBinop Dtype.bitwiseXor
+@[no_expose] def bitwiseXor : Tensor -> Tensor -> Err Tensor := liftBitwiseBinop Dtype.bitwiseXor
 def bitwiseXor! (x y : Tensor) : Tensor := get! $ bitwiseXor x y
 
 private def liftBitwiseUnop (f : Dtype -> ByteArray -> Err ByteArray) (x : Tensor) : Err Tensor :=
   unop x (f x.dtype)
 
-def bitwiseNot : Tensor -> Err Tensor := liftBitwiseUnop Dtype.bitwiseNot
+@[no_expose] def bitwiseNot : Tensor -> Err Tensor := liftBitwiseUnop Dtype.bitwiseNot
 def bitwiseNot! (x : Tensor) : Tensor := get! $ bitwiseNot x
 
 section Test

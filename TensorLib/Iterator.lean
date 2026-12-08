@@ -14,7 +14,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Common
+module
+
+public import TensorLib.Common
+meta import TensorLib.Common
+
+public section
 
 /-!
 Iterators play a big role in TensorLib.
@@ -69,7 +74,7 @@ def makeWithLower (lo hi : Nat) : NatIter := mk lo hi lo
 
 def make (hi : Nat) : NatIter := makeWithLower 0 hi
 
-instance instNat : Iterator NatIter Nat where
+@[no_expose] instance instNat : Iterator NatIter Nat where
   peek iter := iter.current
   next iter := if iter.hi <= iter.current + 1 then none else some {iter with current := iter.current + 1}
   size iter := iter.hi - iter.lo
@@ -112,7 +117,7 @@ structure IntIter where
   private stepNz : step ≠ 0
 deriving Repr
 
-instance : Inhabited IntIter where
+@[no_expose] instance : Inhabited IntIter where
   default := IntIter.mk 0 1 1 0 (by simp)
 
 namespace IntIter
@@ -138,7 +143,7 @@ def next (iter : IntIter) : Option IntIter :=
   else
     if iter.stop <= n then none else some iter'
 
-instance instInt : Iterator IntIter Int where
+@[no_expose] instance instInt : Iterator IntIter Int where
   reset := reset
   size := size
   peek := peek
@@ -269,7 +274,7 @@ namespace LEList
 def make (iters : List iter) : LEList iter := LEList.mk iters
 
 -- This iterates in "little-endian" order; the left-most element increases fastest
-instance instListLE [inst : Iterator iter value] : Iterator (LEList iter) (List value) where
+@[no_expose] instance instListLE [inst : Iterator iter value] : Iterator (LEList iter) (List value) where
   size iter := iter.val.foldl (fun acc i => acc * inst.size i) 1
   reset iter := LEList.mk $ iter.val.map inst.reset
   peek iter := iter.val.map inst.peek
@@ -308,7 +313,7 @@ namespace BEList
 
 def make (iters : List iter) : BEList iter := BEList.mk iters.reverse
 
-instance instListBE [inst : Iterator iter value] : Iterator (BEList iter) (List value) where
+@[no_expose] instance instListBE [inst : Iterator iter value] : Iterator (BEList iter) (List value) where
   size iter := iter.val.foldl (fun acc i => acc * inst.size i) 1
   reset iter := BEList.mk $ iter.val.map inst.reset
   peek iter := (iter.val.map inst.peek).reverse

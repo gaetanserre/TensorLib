@@ -14,8 +14,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Init.System.IO
-import TensorLib.Tensor
+module
+
+public import Init.System.IO
+public import TensorLib.Tensor
+
+@[expose] public section
 
 namespace TensorLib
 
@@ -936,7 +940,7 @@ private def testRoundToComputeDtype : IO Bool := do
 
   return checks.all id
 
-def runAllTests : IO Bool := do
+@[no_expose] def runAllTests : IO Bool := do
  return (<- testTensorElementBV Dtype.uint16) &&
         (<- testTensorElementBV Dtype.uint32) &&
         (<- testFloat16EdgeCases) &&

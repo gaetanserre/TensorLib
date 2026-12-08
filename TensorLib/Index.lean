@@ -14,12 +14,22 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Broadcast
-import TensorLib.Common
-import TensorLib.Dtype
-import TensorLib.Shape
-import TensorLib.Slice
-import TensorLib.Tensor
+module
+
+public import TensorLib.Broadcast
+meta import TensorLib.Broadcast
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Dtype
+meta import TensorLib.Dtype
+public import TensorLib.Shape
+meta import TensorLib.Shape
+public import TensorLib.Slice
+meta import TensorLib.Slice
+public import TensorLib.Tensor
+meta import TensorLib.Tensor
+
+@[expose] public section
 
 open TensorLib.Slice (Iter)
 
@@ -77,7 +87,7 @@ private def shapeToSliceIters (shape : List Nat) : Err (List Slice.Iter) :=
   shape.mapM fun dim => Slice.Iter.make Slice.all dim
 
 -- Return the translated items, along with the new output shape
-def toBasicIter (items : NumpyBasic) (shape : Shape) : Err (BasicIter × Shape) := do
+@[no_expose] def toBasicIter (items : NumpyBasic) (shape : Shape) : Err (BasicIter × Shape) := do
   if 1 < items.count .ellipsis then .error "Index can contain at most one ellipsis"
   else if shape.val.length < items.length then .error "Too many indices"
   else

@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
+module
+
 -- This module serves as the root of the `TensorLib` library.
 -- Import modules here that should be built as part of the library.
-import TensorLib.Basic
+public import TensorLib.Basic

@@ -14,8 +14,14 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Common
-import TensorLib.Dtype
+module
+
+public import TensorLib.Common
+meta import TensorLib.Common
+public import TensorLib.Dtype
+meta import TensorLib.Dtype
+
+@[expose] public section
 
 /-!
 We largely duplicate the NumPy representation of tensors.
@@ -359,7 +365,7 @@ private def parseNpyRepr : PState Ndarray := do
     return repr
   | _, _ => .error "Can't parse a metadata value"
 
-def parse (buffer : ByteArray) : Err Ndarray := do
+@[no_expose] def parse (buffer : ByteArray) : Err Ndarray := do
   let init := ParsingState.mk buffer 0 0 none none none []
   resultExcept $ parseNpyRepr.run init
 
@@ -431,7 +437,7 @@ end Save
 
 -- unreachable normally since toNpy blocks e3m4 before reaching
 -- save!, and parseFile maps V1 to e4m3. Guards against hand-constructed Ndarrays.
-def Ndarray.save! (arr : Ndarray) (file : System.FilePath) : IO Unit :=
+@[no_expose] def Ndarray.save! (arr : Ndarray) (file : System.FilePath) : IO Unit :=
   if arr.header.descr.name == .float8_e3m4 || arr.header.descr.name == .float8_e2m5 ||  arr.header.descr.name == .float8_e8m0 then
     throw $ IO.userError "float8_e3m4/float8_e2m5/float8_e8m0 cannot be saved to npy: format uses V1 which is indistinguishable from float8_e4m3"
   else

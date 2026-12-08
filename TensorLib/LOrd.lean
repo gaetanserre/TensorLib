@@ -14,11 +14,15 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import TensorLib.Dtype
-import TensorLib.Float
-import Mathlib.Order.Basic
-import Mathlib.Tactic.CasesM
-import Std.Tactic.BVDecide
+module
+
+public import TensorLib.Dtype
+public import TensorLib.Float
+public import Mathlib.Order.Basic
+public import Mathlib.Tactic.CasesM
+public import Std.Tactic.BVDecide
+
+@[expose] public section
 
 -- Silence stylistic proof-hygiene linters (unused simp lemmas / redundant tactic
 -- branches inside `first`/`try` combinators / unreferenced binders). These are

@@ -14,10 +14,17 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Plausible
-import TensorLib.ByteArray
-import TensorLib.Bytes
-import TensorLib.Common
+module
+
+public import Plausible
+public import TensorLib.ByteArray
+meta import TensorLib.ByteArray
+public import TensorLib.Bytes
+meta import TensorLib.Bytes
+public import TensorLib.Common
+meta import TensorLib.Common
+
+@[expose] public section
 
 namespace TensorLib
 
@@ -39,19 +46,19 @@ private def float8e5m2MantissaBits : Nat := 2
 private def float8e2m5MantissaBits : Nat := 5
 
 -- Add 1 to the mantissa length because of the implicit leading 1
-def maxSafeNatForFloat32 : Nat := Nat.pow 2 (float32MantissaBits + 1)
-def maxSafeNatForFloat64 : Nat := Nat.pow 2 (float64MantissaBits + 1)
-def maxSafeNatForFloat16 : Nat := Nat.pow 2 (float16MantissaBits + 1)
-def maxSafeNatForBFloat16 : Nat := Nat.pow 2 (bfloat16MantissaBits + 1)
-def maxSafeNatForFloat8e4m3 : Nat := Nat.pow 2 (float8e4m3MantissaBits + 1)
-def maxSafeNatForFloat8e5m2 : Nat := Nat.pow 2 (float8e5m2MantissaBits + 1)
+@[no_expose] def maxSafeNatForFloat32 : Nat := Nat.pow 2 (float32MantissaBits + 1)
+@[no_expose] def maxSafeNatForFloat64 : Nat := Nat.pow 2 (float64MantissaBits + 1)
+@[no_expose] def maxSafeNatForFloat16 : Nat := Nat.pow 2 (float16MantissaBits + 1)
+@[no_expose] def maxSafeNatForBFloat16 : Nat := Nat.pow 2 (bfloat16MantissaBits + 1)
+@[no_expose] def maxSafeNatForFloat8e4m3 : Nat := Nat.pow 2 (float8e4m3MantissaBits + 1)
+@[no_expose] def maxSafeNatForFloat8e5m2 : Nat := Nat.pow 2 (float8e5m2MantissaBits + 1)
 -- The formula doesn't apply here because e3m4's exponent range
 -- is too small (max value is 15.5). The format overflows to inf before losing
 -- integer precision
 def maxSafeNatForFloat8e3m4 : Nat := 15
 -- The formula gives 64 for e2m5 but the exponent range is too small (max value = 3.875)
 -- The format overflows to inf at 4.0 so the largest integer with a lossless round-trip is 3
-def maxSafeNatForFloat8e2m5 : Nat := 3
+@[no_expose] def maxSafeNatForFloat8e2m5 : Nat := 3
 
 def _root_.Float32.minValue : Float32 := Float32.ofBits 0xFF7FFFFF
 def _root_.Float32.maxValue : Float32 := Float32.ofBits 0x7F7FFFFF
