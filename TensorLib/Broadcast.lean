@@ -79,8 +79,8 @@ private theorem oneExtendPrefixLength (b : Broadcast) :
   rename_i left right
   simp only [oneExtendPrefix]
   by_cases h : left.ndim <= right.ndim
-  · rw [if_pos h]; simp only [Shape.ndim] at *; simp [List.length_append, List.length_replicate]; omega
-  · rw [if_neg h]; simp only [Shape.ndim] at *; simp [List.length_append, List.length_replicate]; omega
+  · rw [ite_eq_left h]; simp only [Shape.ndim] at *; simp [List.length_append, List.length_replicate]; omega
+  · rw [ite_eq_right h]; simp only [Shape.ndim] at *; simp [List.length_append, List.length_replicate]; omega
 
 private def matchPairs (b : Broadcast) : Option Shape :=
   if b.left.ndim != b.right.ndim then none else

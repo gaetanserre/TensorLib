@@ -426,7 +426,7 @@ private lemma subnormal_unpack_roundtrip (m : Nat) (hm : 0 < m) (hlt : m < 2 ^ 2
   simp [Float.Model.UnpackedFloat.unpack,
         Float.Model.UnpackedFloat.unpackExponent_packComponents,
         Float.Model.UnpackedFloat.unpackMantissa_packComponents,
-        hnm, dif_neg hmv, hmod]
+        hnm, dite_eq_right hmv, hmod]
   -- Remaining: sign round-trips to positive, m < 2^23, and the exponent is -149.
   refine ⟨?_, ?_, ?_⟩
   · -- the sign bit of the packed value is 0 (independent of the mantissa)
@@ -465,8 +465,8 @@ private lemma unpack_of_exp_zero (x : Float32) (hexp : x.toBits >>> 23 &&& 0xFF 
     show Float.Model.UnpackedFloat.unpack Float.Model.Format.binary32 x.toModel.toBits.toBitVec = _
     unfold Float.Model.UnpackedFloat.unpack
     simp only [Float.Model.Format.binary32, ← hmvdef, hev, hmant,
-               show ((0#8 : BitVec 8) = -1#8) = False from by decide, if_false,
-               show ((0#8 : BitVec 8) = 0#8) = True from by decide, if_true, dif_pos]
+               show ((0#8 : BitVec 8) = -1#8) = False from by decide, ite_false,
+               show ((0#8 : BitVec 8) = 0#8) = True from by decide, ite_true, dite_eq_left]
   · right
     have hpos : 0 < mv.toNat :=
       Nat.pos_of_ne_zero (fun h => hmant (BitVec.toNat_inj.mp (by simpa using h)))
@@ -476,8 +476,8 @@ private lemma unpack_of_exp_zero (x : Float32) (hexp : x.toBits >>> 23 &&& 0xFF 
     show Float.Model.UnpackedFloat.unpack Float.Model.Format.binary32 x.toModel.toBits.toBitVec = _
     unfold Float.Model.UnpackedFloat.unpack
     simp only [Float.Model.Format.binary32, Float.Model.Format.exponentBias, ← hmvdef, hev,
-               show ((0#8 : BitVec 8) = -1#8) = False from by decide, if_false,
-               show ((0#8 : BitVec 8) = 0#8) = True from by decide, if_true, dif_neg hmant]
+               show ((0#8 : BitVec 8) = -1#8) = False from by decide, ite_false,
+               show ((0#8 : BitVec 8) = 0#8) = True from by decide, ite_true, dite_eq_right hmant]
     congr 1
 
 -- A +0 or a positive subnormal (model exponent -149) compares strictly below any
