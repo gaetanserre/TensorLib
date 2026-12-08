@@ -245,15 +245,17 @@ def reshape! (t : Tensor) (s : Shape) : Tensor := get! $ t.reshape s
 /-
 NumPy allows you to transpose flexibly on the axes, e.g. allowing arbitrary
 reorders. This is just the default, which reverses the dimensions.
-It is also extremely conservative when it comes to needing copies.
+As in NumPy, this is a view: we reverse the shape and the strides, and keep
+the data and the start index. No copy is needed, even for non-contiguous views.
+
+# x = np.arange(6).reshape(2, 3)
+# x.T
+array([[0, 3],
+       [1, 4],
+       [2, 5]])
 -/
 def transpose (arr : Tensor) : Tensor :=
-  let shape : Shape := arr.shape.map List.reverse
-  if arr.isTriviallyReshapable
-  then { arr with shape, unitStrides := shape.unitStrides }
-  else
-    let arr := arr.copy
-    { arr with shape, unitStrides := shape.unitStrides }
+  { arr with shape := arr.shape.map List.reverse, unitStrides := arr.unitStrides.reverse }
 
 -- The result shape is always equal to `toShape` so we don't need to remember it
 private def broadcastStrides (fromShapeAndStrides : List (Nat × Int)) (toShape : Shape) : Err Strides :=
@@ -946,6 +948,39 @@ open TensorLib.Tensor.Format.Tree
 #guard match (Tensor.zeros .float8_e4m3 (Shape.mk [2])).toNpy with | .ok _ => true | .error _ => false
 #guard match (Tensor.zeros .float8_e2m5 (Shape.mk [2])).toNpy with | .error _ => true | .ok _ => false
 #guard match (Tensor.zeros .float8_e8m0 (Shape.mk [2])).toNpy with | .error _ => true | .ok _ => false
+
+-- transpose is a view: it reverses the shape and the strides
+#guard
+  let x := (arange! Dtype.uint8 6).reshape! (Shape.mk [2, 3])
+  let t := x.transpose
+  t.shape == Shape.mk [3, 2] && t.unitStrides == [1, 3] && t.data == x.data
+  && t.toNatTree! == .node [.root [0, 3], .root [1, 4], .root [2, 5]]
+
+-- x.T.T == x
+#guard
+  let x := (arange! Dtype.uint8 6).reshape! (Shape.mk [2, 3])
+  x.transpose.transpose == x
+
+-- 3D: np.arange(24).reshape(2, 3, 4).T.flatten()
+#guard
+  let x := (arange! Dtype.uint8 24).reshape! (Shape.mk [2, 3, 4])
+  let t := x.transpose
+  t.shape == Shape.mk [4, 3, 2]
+  && (t.reshape! (Shape.mk [24])).toNatTree! == .root
+    [0, 12, 4, 16, 8, 20, 1, 13, 5, 17, 9, 21, 2, 14, 6, 18, 10, 22, 3, 15, 7, 19, 11, 23]
+
+-- Transpose of a broadcast view (stride 0)
+#guard
+  let row := (arange! Dtype.uint8 4).broadcastTo! (Shape.mk [3, 4])
+  row.transpose.toNatTree! == .node [.root [0, 0, 0], .root [1, 1, 1], .root [2, 2, 2], .root [3, 3, 3]]
+
+-- A transposed tensor is not contiguous: reshape and toNpy copy the data in the right order
+#guard
+  let t := ((arange! Dtype.uint8 6).reshape! (Shape.mk [2, 3])).transpose
+  (t.reshape! (Shape.mk [6])).toNatTree! == .root [0, 3, 1, 4, 2, 5]
+  && match t.toNpy with
+    | .ok npy => npy.data.data == #[0, 3, 1, 4, 2, 5]
+    | .error _ => false
 
 
 

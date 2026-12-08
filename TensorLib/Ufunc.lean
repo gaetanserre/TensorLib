@@ -400,6 +400,12 @@ array([[ 60,  70],
   let z := matmul! x y
   z.toNatTree! == .node [.node [.root [10, 13], .root [28, 40]]]
 
+-- x @ x.T
+#guard
+  let x := (Tensor.arange! Dtype.uint8 6).reshape! (Shape.mk [2, 3])
+  let z := matmul! x x.transpose
+  z.toNatTree! == .node [.root [5, 14], .root [14, 50]]
+
 #guard
   let tp := Dtype.uint8
   let x := (Tensor.arange! tp 12).reshape! (Shape.mk [2, 2, 3])
